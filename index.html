@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ujian Sekolah Matematika SD Kelas 6</title>
+  <!-- Bootstrap 5 CSS + Icon + Font Awesome untuk mempercantik -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+    .card {
+      border-radius: 25px;
+      border: none;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      backdrop-filter: blur(2px);
+      background-color: rgba(255,255,255,0.9);
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.01);
+    }
+    .btn-primary, .btn-success, .btn-outline-primary {
+      border-radius: 50px;
+      padding: 10px 25px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .page-title {
+      color: #2c3e50;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+    }
+    .question-number {
+      background-color: #3498db;
+      color: white;
+      border-radius: 40px;
+      padding: 8px 20px;
+      display: inline-block;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .list-group-item {
+      border-radius: 15px !important;
+      margin-bottom: 10px;
+      border: 2px solid #e9ecef;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .list-group-item:hover {
+      background-color: #e7f1ff;
+      border-color: #3498db;
+    }
+    .list-group-item.active-option {
+      background-color: #2ecc71;
+      border-color: #27ae60;
+      color: white;
+      font-weight: 600;
+    }
+    .list-group-item input[type="radio"] {
+      margin-right: 15px;
+      transform: scale(1.2);
+      accent-color: #2ecc71;
+    }
+    .footer-nav {
+      background-color: rgba(255,255,255,0.7);
+      border-radius: 60px;
+      padding: 15px;
+      margin-top: 30px;
+    }
+    .result-card {
+      background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    }
+    .score-badge {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #2c3e50;
+      background: #ffd966;
+      display: inline-block;
+      padding: 20px 50px;
+      border-radius: 120px;
+      box-shadow: 0 10px 0 #b38b40;
+    }
+    .shuffle-badge {
+      background-color: #9b59b6;
+      color: white;
+      border-radius: 30px;
+      padding: 5px 15px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="d-flex align-items-center justify-content-center p-3">
+  <div class="container py-4">
+    <!-- Halaman 1: Input Nama (tampil awal) -->
+    <div id="pageName" class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card p-5 text-center">
+          <div class="mb-4">
+            <i class="bi bi-pencil-square" style="font-size: 4rem; color: #3498db;"></i>
+          </div>
+          <h2 class="page-title mb-4">📝 Try Out Matematika Soal 6-10</h2>
+          <p class="text-muted">Masukkan namamu untuk memulai</p>
+          <div class="form-floating mb-4">
+            <input type="text" class="form-control form-control-lg rounded-pill" id="studentName" placeholder="Nama lengkap" autocomplete="off">
+            <label for="studentName"><i class="bi bi-person-circle me-2"></i>Nama Peserta</label>
+          </div>
+          <button class="btn btn-primary btn-lg rounded-pill" onclick="startQuiz()"><i class="bi bi-arrow-right-circle me-2"></i>Lanjut ke Soal</button>
+          <p class="text-danger small mt-3" id="nameWarning" style="display: none;">⚠️ Nama harus diisi</p>
+          
+          <!-- Informasi pengacakan -->
+          <div class="mt-4 p-3 bg-light rounded-4">
+            <span class="shuffle-badge"><i class="bi bi-shuffle me-1"></i>Acak Opsi</span>
+            <small class="text-muted d-block mt-2">Setiap kuis baru, urutan jawaban akan diacak secara otomatis!</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Halaman 2: Kuis (5 soal) awalnya tersembunyi -->
+    <div id="pageQuiz" style="display: none;">
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+          <h4 class="page-title"><i class="bi bi-question-circle-fill me-2" style="color: #e67e22;"></i>Soal Ujian</h4>
+          <div>
+            <span class="badge bg-info text-dark p-3 rounded-pill" id="studentNameDisplay"></span>
+          </div>
+        </div>
+
+        <!-- indikator soal berapa -->
+        <div class="text-center">
+          <span class="question-number" id="questionCounter">Soal 1 dari 5</span>
+        </div>
+
+        <!-- card soal dinamis -->
+        <div id="questionCard" class="mb-4">
+          <h5 id="questionText" class="fw-bold mb-4">Loading...</h5>
+          <div class="list-group" id="optionsContainer"></div>
+        </div>
+
+        <!-- navigasi footer -->
+        <div class="footer-nav d-flex justify-content-between align-items-center">
+          <button class="btn btn-outline-primary rounded-pill" onclick="prevQuestion()" id="prevBtn" disabled><i class="bi bi-chevron-left me-2"></i>Sebelumnya</button>
+          <span class="badge bg-light text-dark p-2" id="progressBadge">1 / 5</span>
+          <button class="btn btn-outline-primary rounded-pill" onclick="nextQuestion()" id="nextBtn">Selanjutnya <i class="bi bi-chevron-right ms-2"></i></button>
+        </div>
+
+        <!-- tombol kirim muncul di soal terakhir -->
+        <div class="text-center mt-4" id="submitContainer" style="display: none;">
+          <button class="btn btn-success btn-lg rounded-pill" onclick="submitQuiz()"><i class="bi bi-send-check-fill me-2"></i>Kirim Jawaban & Lihat Nilai</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Halaman 3: Hasil Nilai (awal tersembunyi) -->
+    <div id="pageResult" style="display: none;">
+      <div class="row justify-content-center">
+        <div class="col-md-7">
+          <div class="card result-card p-5 text-center">
+            <i class="bi bi-trophy-fill" style="font-size: 5rem; color: #f1c40f;"></i>
+            <h2 class="page-title mt-3">Hasil Ujian</h2>
+            <h4 class="mb-4" id="resultNameDisplay"></h4>
+            <div class="score-badge my-4" id="scoreDisplay">0</div>
+            <p class="lead" id="scoreMessage"></p>
+            <hr class="my-4">
+            <div class="d-flex justify-content-center gap-3">
+              <button class="btn btn-outline-secondary rounded-pill" onclick="resetToHome()"><i class="bi bi-house-door me-2"></i>Beranda</button>
+              <button class="btn btn-warning rounded-pill" onclick="reviewAnswers()"><i class="bi bi-arrow-repeat me-2"></i>Tinjau Jawaban</button>
+            </div>
+            <!-- pembahasan konvensional singkat -->
+            <div class="mt-5 text-start bg-light p-4 rounded-4">
+              <h5><i class="bi bi-chat-left-text-fill me-2 text-primary"></i>Pembahasan Singkat (Konvensional)</h5>
+              <hr>
+              <div id="discussionArea"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // data soal dasar (dengan opsi tetap dan indeks jawaban benar mengacu pada opsi awal)
+    const baseQuestions = [
+      {
+        no: 1,
+        text: "6. FPB dari 120 dan 150 adalah",
+        originalOptions: ["a. 10", "b. 20", "c. 30", "d. 50"],
+        correctOptionText: "c. 30", // jawaban benar berdasarkan teks, bukan indeks
+        explanation: "Faktorisasi: 120 = 2³×3×5, 150 = 2×3×5². Ambil faktor sama pangkat terkecil: 2¹×3¹×5¹ = 30. Jadi FPB = 30."
+      },
+      {
+        no: 2,
+        text: "7. KPK dari 52, 60, dan 75 adalah",
+        originalOptions: ["a. 1.950", "b. 2.340", "c. 3.900", "d. 5.850"],
+        correctOptionText: "c. 3.900",
+        explanation: "52=2²×13, 60=2²×3×5, 75=3×5². KPK: 2²×3×5²×13 = 4×3×25×13 = 3900."
+      },
+      {
+        no: 3,
+        text: "8. Rio les renang 2 hari sekali. Sedangkan Eldi les setiap 3 hari sekali. Jika pada tanggal 5 Januari Rio dan Eldi les bersama, maka mereka akan les bersama untuk ketiga kalinya tanggal ……..",
+        originalOptions: ["a. 17 Januari", "b. 18 Januari", "c. 20 Januari", "d. 21 Januari"],
+        correctOptionText: "a. 17 Januari",
+        explanation: "KPK 2 & 3 = 6 hari. Pertama: 5 Jan, kedua: 11 Jan, ketiga: 17 Jan."
+      },
+      {
+        no: 4,
+        text: "9. Dino memiliki coklat sebanyak 11 kotak. Setiap kotak berisi 6 coklat. Dino membagikan coklat tersebut kepada 22 temannya. Banyak coklat yang diterima masing-masing anak adalah",
+        originalOptions: ["a. 2 buah", "b. 3 buah", "c. 4 buah", "d. 5 buah"],
+        correctOptionText: "b. 3 buah",
+        explanation: "Total coklat = 11×6 = 66. Bagi 22 anak = 66÷22 = 3 coklat per anak."
+      },
+      {
+        no: 5,
+        text: "10. Nandito belajar mulai pukul 07.30 dan selesai pukul 13.20. Selama belajar ia beristirahat 15 menit. Nandito belajar selama…",
+        originalOptions: ["a. 4 jam 30 menit", "b. 4 jam 45 menit", "c. 5 jam 15 menit", "d. 5 jam 35 menit"],
+        correctOptionText: "d. 5 jam 35 menit",
+        explanation: "Dari 07.30 ke 13.30 = 6 jam, tapi selesai 13.20 (10 menit kurang) = 5 jam 50 menit total termasuk istirahat. Kurangi 15 menit istirahat = 5 jam 35 menit."
+      }
+    ];
+
+    // Variabel global untuk menyimpan soal dengan opsi yang sudah diacak
+    let shuffledQuestions = [];
+    let currentQuestion = 0;
+    let userAnswers = [null, null, null, null, null]; // menyimpan indeks jawaban dari opsi yang sudah diacak
+    let studentName = "";
+
+    // Fungsi untuk mengacak array (Fisher-Yates)
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Fungsi untuk mengacak opsi setiap soal dan menyimpan indeks jawaban yang benar dalam konteks baru
+    function shuffleQuestions() {
+      shuffledQuestions = baseQuestions.map(question => {
+        // Buat salinan opsi
+        const shuffledOpts = [...question.originalOptions];
+        
+        // Acak opsi
+        shuffleArray(shuffledOpts);
+        
+        // Cari indeks jawaban yang benar pada opsi yang sudah diacak
+        const correctIndex = shuffledOpts.findIndex(opt => opt === question.correctOptionText);
+        
+        return {
+          no: question.no,
+          text: question.text,
+          options: shuffledOpts,
+          correctIndex: correctIndex, // indeks jawaban benar dalam array yang sudah diacak
+          explanation: question.explanation,
+          correctOptionText: question.correctOptionText // simpan untuk referensi
+        };
+      });
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById('studentName').value.trim();
+      if (nameInput === '') {
+        document.getElementById('nameWarning').style.display = 'block';
+        return;
+      }
+      
+      // Reset jawaban dan acak soal untuk kuis baru
+      studentName = nameInput;
+      userAnswers = [null, null, null, null, null];
+      currentQuestion = 0;
+      
+      // Acak opsi untuk setiap soal
+      shuffleQuestions();
+      
+      document.getElementById('studentNameDisplay').innerText = `👤 ${studentName}`;
+      document.getElementById('pageName').style.display = 'none';
+      document.getElementById('pageQuiz').style.display = 'block';
+      renderQuestion(0);
+    }
+
+    function renderQuestion(index) {
+      const q = shuffledQuestions[index];
+      if (!q) return;
+      
+      document.getElementById('questionText').innerText = q.text;
+      document.getElementById('questionCounter').innerText = `Soal ${index+1} dari 5`;
+      document.getElementById('progressBadge').innerText = `${index+1} / 5`;
+
+      let optsHtml = '';
+      for (let i = 0; i < q.options.length; i++) {
+        const checkedAttr = (userAnswers[index] === i) ? 'checked' : '';
+        optsHtml += `
+          <label class="list-group-item list-group-item-action d-flex align-items-center ${userAnswers[index] === i ? 'active-option' : ''}">
+            <input type="radio" name="opt" value="${i}" ${checkedAttr} onchange="saveAnswer(${index}, ${i})" class="me-3"> 
+            <span class="fs-5">${q.options[i]}</span>
+          </label>
+        `;
+      }
+      document.getElementById('optionsContainer').innerHTML = optsHtml;
+
+      // Atur tombol prev/next
+      document.getElementById('prevBtn').disabled = (index === 0);
+      if (index === 4) {
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('submitContainer').style.display = 'block';
+      } else {
+        document.getElementById('nextBtn').style.display = 'inline-block';
+        document.getElementById('submitContainer').style.display = 'none';
+      }
+    }
+
+    function saveAnswer(qIndex, optIndex) {
+      userAnswers[qIndex] = optIndex;
+      // update highlight
+      const labels = document.querySelectorAll('#optionsContainer .list-group-item');
+      labels.forEach((label, idx) => {
+        if (idx === optIndex) {
+          label.classList.add('active-option');
+        } else {
+          label.classList.remove('active-option');
+        }
+      });
+    }
+
+    window.saveAnswer = saveAnswer;
+
+    function nextQuestion() {
+      if (currentQuestion < 4) {
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion(currentQuestion);
+      }
+    }
+
+    function submitQuiz() {
+      // hitung skor berdasarkan jawaban benar pada opsi yang sudah diacak
+      let correctCount = 0;
+      for (let i = 0; i < shuffledQuestions.length; i++) {
+        if (userAnswers[i] !== null && userAnswers[i] === shuffledQuestions[i].correctIndex) {
+          correctCount++;
+        }
+      }
+      
+      const score = correctCount * 20; // masing2 20
+      document.getElementById('scoreDisplay').innerText = score;
+      document.getElementById('resultNameDisplay').innerHTML = `<i class="bi bi-star-fill text-warning"></i> ${studentName} <i class="bi bi-star-fill text-warning"></i>`;
+      
+      let message = '';
+      if (score === 100) message = '🎉 Sempurna! Kamu hebat!';
+      else if (score >= 80) message = '👍 Bagus, pertahankan!';
+      else if (score >= 60) message = '📘 Cukup, belajar lagi ya.';
+      else message = '📚 Ayo semangat, coba lagi!';
+      document.getElementById('scoreMessage').innerText = message;
+
+      // tampilkan pembahasan konvensional (gunakan baseQuestions untuk konsistensi)
+      let discHtml = '';
+      baseQuestions.forEach((q, idx) => {
+        const shuffledQ = shuffledQuestions[idx];
+        let userAnswerText = '(Tidak dijawab)';
+        if (userAnswers[idx] !== null) {
+          userAnswerText = shuffledQ.options[userAnswers[idx]];
+        }
+        
+        const status = (userAnswers[idx] !== null && userAnswers[idx] === shuffledQ.correctIndex) ? '✅' : '❌';
+        
+        discHtml += `<p><strong>Soal ${idx+1}:</strong> ${q.text} <br> 
+          <span class="badge bg-light text-dark">Kamu menjawab: ${userAnswerText}</span> ${status}<br> 
+          <span class="text-success">→ ${q.explanation}</span></p><hr>`;
+      });
+      document.getElementById('discussionArea').innerHTML = discHtml;
+
+      // pindah halaman
+      document.getElementById('pageQuiz').style.display = 'none';
+      document.getElementById('pageResult').style.display = 'block';
+    }
+
+    function resetToHome() {
+      // reset data
+      currentQuestion = 0;
+      userAnswers = [null, null, null, null, null];
+      studentName = '';
+      shuffledQuestions = [];
+      document.getElementById('studentName').value = '';
+      document.getElementById('pageResult').style.display = 'none';
+      document.getElementById('pageQuiz').style.display = 'none';
+      document.getElementById('pageName').style.display = 'flex';
+      document.getElementById('nameWarning').style.display = 'none';
+    }
+
+    function reviewAnswers() {
+      // kembali ke kuis dengan data tersimpan (opsi tetap sesuai pengacakan awal)
+      document.getElementById('pageResult').style.display = 'none';
+      document.getElementById('pageQuiz').style.display = 'block';
+      currentQuestion = 0;
+      renderQuestion(0);
+    }
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
